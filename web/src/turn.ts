@@ -4,7 +4,7 @@ import { TANKS } from './tank.ts'
 
 export const OBJECTS = 5, PER_TANK = 100, MACHINE_BONUS = 100
 export interface Result { object: string; tanks: number; points: number; best: number | null; beat: boolean; wins: Stroke[][] }
-export interface Turn { name: string; day: string; results: Result[]; refill: boolean; over: boolean }
+export interface Turn { name: string; day: string; results: Result[]; refill: boolean; over: boolean; offline?: boolean }
 export interface Game { objects: string[] }
 
 export const blank = (object: string): Result => ({ object, tanks: 0, points: 0, best: null, beat: false, wins: [] })

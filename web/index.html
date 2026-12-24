@@ -16,6 +16,7 @@
   <h1>Smidge</h1>
   <p>Draw it before your ink runs out. Tiny drawings use less ink, if your hand is steady. Everyone gets the same five objects each day.</p>
   <form id="join"><label for="name">Who’s playing?</label><div><input id="name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" required><button class="go">Play</button></div><p id="joinerror" role="alert"></p></form>
+  <button id="offline" class="go wide" hidden>Play today’s game without the scoreboard</button>
   <button id="resume" class="go wide" hidden></button>
   <div id="scores"><h2>Scoreboard</h2><div class="tabs"><button id="today" aria-pressed="true">Today</button><button id="ever" aria-pressed="false">All time</button></div><p id="boardnote" role="status">Loading scores…</p><div id="board-list"></div><p class="small">Tap a name for each object. 100 points a tank, 1 per drop left over, 100 for beating the machine.</p></div>
   <nav><button id="practice" class="wide">Practice</button></nav>

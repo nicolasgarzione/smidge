@@ -68,17 +68,22 @@ async function submit(body: any, env: Env) {
   // Yesterday still counts, for turns that run past midnight.
   if (![dayOf(Date.now()), dayOf(Date.now() - 864e5)].includes(body.day)) throw new Refuse(410, 'That day’s game is over.')
   const turn = score(player.name, body.day, body.wins), results = turn.results.map(({ wins, ...r }) => r)
-  await env.DB.prepare(`INSERT INTO turns (key, day, model, total, results, drawings, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-    ON CONFLICT DO UPDATE SET total = ?4, results = ?5, drawings = ?6, created = ?7 WHERE ?4 > total`)
-    .bind(key, body.day, model.version, total(turn), JSON.stringify(results), JSON.stringify(body.wins), Date.now()).run()
-  return { total: total(turn) }
+  const points = total(turn), shown = JSON.stringify(results), now = Date.now()
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO turns (key, day, model, total, results, drawings, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+      ON CONFLICT DO UPDATE SET total = ?4, results = ?5, drawings = ?6, created = ?7 WHERE ?4 > total`)
+      .bind(key, body.day, model.version, points, shown, JSON.stringify(body.wins), now),
+    env.DB.prepare(`INSERT INTO bests (model, key, day, total, results, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+      ON CONFLICT DO UPDATE SET day = ?3, total = ?4, results = ?5, created = ?6 WHERE ?4 > total`)
+      .bind(model.version, key, body.day, points, shown, now)])
+  return { total: points }
 }
 
 async function board(env: Env) {
-  const day = dayOf(Date.now()), cols = 'SELECT p.name, t.day, t.total, t.results FROM turns t JOIN players p ON p.key = t.key WHERE t.model = ?'
+  const day = dayOf(Date.now()), from = (table: string) => `SELECT p.name, t.day, t.total, t.results FROM ${table} t JOIN players p ON p.key = t.key WHERE t.model = ?`
   const [today, best] = await env.DB.batch<{ name: string; day: string; total: number; results: string }>([
-    env.DB.prepare(`${cols} AND t.day = ? ORDER BY t.total DESC, t.created LIMIT 50`).bind(model.version, day),
-    env.DB.prepare(`${cols} AND t.total = (SELECT MAX(total) FROM turns WHERE key = t.key AND model = t.model) GROUP BY t.key ORDER BY t.total DESC, t.created LIMIT 50`).bind(model.version)])
+    env.DB.prepare(`${from('turns')} AND t.day = ? ORDER BY t.total DESC, t.created LIMIT 50`).bind(model.version, day),
+    env.DB.prepare(`${from('bests')} ORDER BY t.total DESC, t.created LIMIT 50`).bind(model.version)])
   const open = (r: typeof today) => r.results.map(x => ({ ...x, results: JSON.parse(x.results) }))
   return { day, objects: daily(day, names), today: open(today), best: open(best) }
 }

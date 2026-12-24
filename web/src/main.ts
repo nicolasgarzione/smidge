@@ -124,12 +124,16 @@ async function start() {
   function leaveObject() {
     if (advance(turn!, game())) { save(); open(all.indexOf(current(turn!).object)); return }
     const done = turn!
-    set('unsent', JSON.stringify([...(stored<Turn[]>('unsent') ?? []), done])); turn = null; save(); home(done.name)
+    if (done.offline) set('offline', JSON.stringify([{ name: done.name, day: done.day, total: total(done), results: done.results.map(({ wins, ...r }) => r) }, ...local()].slice(0, 50)))
+    else set('unsent', JSON.stringify([...(stored<Turn[]>('unsent') ?? []), done]))
+    turn = null; save(); home(done.name)
   }
   function play() { $('home').hidden = true; document.querySelector('main')!.hidden = false; scrollTo(0, 0) }
   type Row = { name: string; day: string; total: number; results: Omit<Result, 'wins'>[] }
   type Board = { day: string; objects: string[]; today: Row[]; best: Row[] }
-  let scores: Board | null = null, tab: 'today' | 'best' = 'today', me = '', poll = 0
+  // Scores from games played while the scoreboard was unreachable. They stay on this device.
+  const local = () => stored<Row[]>('offline') ?? []
+  let scores: Board | null = null, down = false, tab: 'today' | 'best' = 'today', me = '', poll = 0
   // Names outlive model versions. The second key is where the first public version kept them.
   type Names = Record<string, { name: string; token: string }>
   const tokens = (): Names => { try { return JSON.parse(localStorage.getItem('smidge:names') ?? localStorage.getItem('smidge:strong1:names') ?? '{}') } catch { return {} } }
@@ -153,9 +157,13 @@ async function start() {
         catch (e) { if (!(e instanceof Refused)) throw e; note = `${t.name}’s score wasn’t accepted: ${e.message}` }
         set('unsent', JSON.stringify(queue.slice(1)))
       }
-      scores = await api<Board>('/api/board')
-    } catch { note = (stored<Turn[]>('unsent') ?? []).length ? 'Can’t reach the scoreboard. Your score is saved and will be sent when it’s back.' : 'Can’t reach the scoreboard right now.' }
-    sending = false; drawBoard(note)
+      scores = await api<Board>('/api/board'); down = false
+    } catch {
+      const mine = local().sort((a, b) => b.total - a.total), day = dayOf(Date.now()); down = true
+      if (mine.length) scores = { day, objects: [], today: mine.filter(r => r.day === day), best: mine }
+      note = (stored<Turn[]>('unsent') ?? []).length ? 'Can’t reach the scoreboard. Your score is saved and will be sent when it’s back.' : mine.length ? 'Can’t reach the scoreboard. These scores are from this device.' : 'Can’t reach the scoreboard right now.'
+    }
+    sending = false; $('offline').hidden = !down || !!stored<Turn>('turn'); drawBoard(note)
   }
   function drawBoard(note = '') {
     const rows = scores?.[tab] ?? [], cell = (tag: string, text: string) => Object.assign(document.createElement(tag), { textContent: text })
@@ -176,11 +184,11 @@ async function start() {
     reset(); turn = null; me = player || me
     document.querySelector('main')!.hidden = true; $('home').hidden = false; $('joinerror').textContent = ''
     const paused = stored<Turn>('turn')
-    $('resume').hidden = !paused; $('join').hidden = !!paused
+    $('offline').hidden = !down || !!paused; $('resume').hidden = !paused; $('join').hidden = !!paused
     if (paused) $('resume').textContent = `Continue ${paused.name}’s turn`
     if (player) { tab = 'today'; $('boardnote').textContent = `Sending ${player}’s score…` }
     void sync(); clearInterval(poll)
-    poll = window.setInterval(() => { if (!$('home').hidden && !document.hidden) void sync() }, 15000)
+    poll = window.setInterval(() => { if (!$('home').hidden && !document.hidden) void sync() }, 30000)
     scrollTo(0, 0)
   }
   const size = () => capacity(level(), targets[at].typical, targets[at].record, best())
@@ -255,6 +263,10 @@ async function start() {
     else if (confirm('Skip this object? You keep the points you have.')) leaveObject()
   }
   $('quit').onclick = () => { if (turn && strokes.length && !won && !lost) { fail(turn); save() } home() }
+  $('offline').onclick = () => {
+    const day = dayOf(Date.now())
+    turn = { ...newTurn('You', { objects: daily(day, all) }, day), offline: true }; save(); play(); open(all.indexOf(current(turn).object))
+  }
   $('practice').onclick = () => { turn = null; play(); open(at) }
   $('resume').onclick = () => {
     turn = stored<Turn>('turn'); if (!turn) return
@@ -273,7 +285,7 @@ async function start() {
       try { localStorage.setItem('smidge:names', JSON.stringify({ ...owned, [who.name.toLowerCase()]: who })) } catch { /* private mode */ }
       const day = dayOf(Date.now())
       box.value = ''; box.blur(); turn = newTurn(who.name, { objects: daily(day, all) }, day); save(); play(); open(all.indexOf(current(turn).object))
-    } catch (err) { $('joinerror').textContent = err instanceof Refused ? err.message : 'Can’t reach the scoreboard. Try again, or use Practice.' }
+    } catch (err) { $('joinerror').textContent = err instanceof Refused ? err.message : 'Can’t reach the scoreboard. Try again, or play without it.'; if (!(err instanceof Refused)) { down = true; $('offline').hidden = false } }
     finally { button.disabled = false }
   }
   new ResizeObserver(() => { pad.width = pad.height = Math.round(pad.clientWidth * devicePixelRatio); paint() }).observe(pad)

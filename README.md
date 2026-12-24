@@ -22,4 +22,4 @@ The model was trained on [Quick, Draw!](https://github.com/googlecreativelab/qui
 
 `server/` is a Cloudflare Worker with a D1 database. Players send their winning drawings and the Worker works out the points with the game's own code. It doesn't run the model.
 
-Remove a player: `npx wrangler d1 execute smidge-scores --remote --command "DELETE FROM turns WHERE key='name'; UPDATE players SET token='' WHERE key='name'"` (lowercase, no spaces or accents). The name stays blocked.
+Remove a player: `npx wrangler d1 execute smidge-scores --remote --command "DELETE FROM turns WHERE key='name'; DELETE FROM bests WHERE key='name'; UPDATE players SET token='' WHERE key='name'"` (lowercase, no spaces or accents). The name stays blocked.
