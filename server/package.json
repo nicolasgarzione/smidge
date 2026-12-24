@@ -1,0 +1,1 @@
+{"name":"smidge-scores","private":true,"type":"module","scripts":{"dev":"wrangler dev --port 8787","deploy":"wrangler deploy"},"devDependencies":{"@cloudflare/workers-types":"^5.20261217.1","typescript":"^7.1.2","wrangler":"^4.177.0"}}

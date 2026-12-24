@@ -1,0 +1,50 @@
+:root { --ink: #1f2a5a; --paper: #fffdf6; --bg: #ffd9c7; --hot: #ff5a36; --win: #12876f; color-scheme: light }
+* { box-sizing: border-box; margin: 0 }
+body { -webkit-user-select: none; user-select: none; background: var(--bg); color: var(--ink); font: 500 16px/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; overscroll-behavior: none }
+main { width: min(100%, 460px, max(260px, 100dvh - 390px)); margin: auto; padding: max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)); display: grid; gap: 8px }
+header { text-align: center } header p { font-size: 14px }
+h1 { font-size: 32px; line-height: 1.1; font-weight: 800 } #target { color: #c93213 }
+#board { position: relative }
+canvas { display: block; width: 100%; aspect-ratio: 1; background: var(--paper); border-radius: 22px; touch-action: none; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent }
+#hint { position: absolute; inset: auto 0 12px; text-align: center; font-size: 14px; pointer-events: none }
+#board.won canvas { outline: 5px solid var(--win) }
+#bar { position: relative; height: 20px; border-radius: 10px; background: #fff; overflow: hidden }
+#fill { height: 100%; width: 100%; background: var(--hot); transform: scaleX(0); transform-origin: left; transition: transform .12s linear }
+#board.lost canvas { outline: 5px solid var(--hot) }
+.meter { display: grid; grid-template-columns: 1fr auto; font-size: 13px; gap: 2px } .meter > div { grid-column: 1 / -1 }
+#tank { height: 20px; border-radius: 10px; background: #fff; overflow: hidden }
+#level { height: 100%; background: var(--ink); transform-origin: left }
+#level.low { background: var(--hot) }
+.won ~ .meter #fill { background: var(--win) }
+#bar i { position: absolute; left: 80%; top: 0; bottom: 0; width: 3px; background: var(--ink) }
+#guess { text-align: center; min-height: 2.7em }
+dl { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center }
+dt { font-size: 13px } dd { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums }
+nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+nav button { min-height: 48px; font-weight: 700; border: 0; border-radius: 14px; background: #fff }
+nav button:has(+ [hidden]), nav [hidden] + button { grid-column: 1 / -1 }
+nav button.go { background: var(--ink); color: #fff }
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px }
+footer { font-size: 12px; text-align: center } footer button { background: none; border: 0; text-decoration: underline; min-height: 32px }
+[hidden] { display: none !important }
+#home { width: min(100%, 460px); margin: auto; padding: max(24px, env(safe-area-inset-top)) 16px 24px; display: grid; gap: 16px; text-align: center }
+#home h1 { font-size: 48px } h2 { font-size: 22px } .small { font-size: 13px; margin-top: 8px }
+#join { display: grid; gap: 6px; text-align: left; font-weight: 700 } #join div { display: flex; gap: 8px }
+input { flex: 1; min-width: 0; font: inherit; font-size: 18px; color: inherit; padding: 0 14px; height: 50px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; -webkit-user-select: text; user-select: text }
+button.go { background: var(--ink); color: #fff; border: 0; border-radius: 14px; min-height: 50px; padding: 0 18px; font-weight: 700 }
+#board-list { display: grid; gap: 8px; margin-top: 8px; text-align: left }
+details { background: #fff; border-radius: 14px; padding: 0 14px }
+summary { display: flex; gap: 10px; align-items: center; min-height: 50px; font-size: 18px; font-weight: 800; cursor: pointer; list-style: none } summary::-webkit-details-marker { display: none }
+summary span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis }
+details table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 10px; font-variant-numeric: tabular-nums }
+th { text-align: left; font-weight: 700 } td, th { padding: 5px 0; border-top: 1px solid #1f2a5a22 } td { text-align: right }
+.wide { grid-column: 1 / -1 } #joinerror { color: #a32608; min-height: 1.35em }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 } .tabs button { min-height: 44px; border: 2px solid var(--ink); border-radius: 12px; background: none; font-weight: 700 }
+.tabs [aria-pressed=true] { background: var(--ink); color: #fff } details.me { outline: 3px solid var(--hot) }
+/* Short screens (a phone with browser bars): the canvas keeps its size, the extras go. */
+@media (max-height: 760px) {
+  main { width: min(100%, 460px, max(300px, 100dvh - 310px)); gap: 6px }
+  header p:not(#count) { display: none } h1 { font-size: 26px }
+  #guess { min-height: 1.35em } dd { font-size: 20px; line-height: 1.1 } nav button { min-height: 44px }
+}

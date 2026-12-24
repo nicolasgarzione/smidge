@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+train/data/
+train/runs/
+__pycache__/
+.DS_Store
+train/data*/
+reports/shots/
+*.svg.png
+.wrangler/
+docs/playtests.md

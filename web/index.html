@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23ff5a36'/%3E%3C/svg%3E">
+<title>Smidge</title>
+<meta name="description" content="Draw it before your ink runs out.">
+<meta property="og:title" content="Smidge">
+<meta property="og:description" content="Draw it before your ink runs out.">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<section id="home" hidden>
+  <h1>Smidge</h1>
+  <p>Draw it before your ink runs out. Everyone gets the same five objects each day.</p>
+  <form id="join"><label for="name">Who’s playing?</label><div><input id="name" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" required><button class="go">Play</button></div><p id="joinerror" role="alert"></p></form>
+  <button id="resume" class="go wide" hidden></button>
+  <div id="scores"><h2>Scoreboard</h2><div class="tabs"><button id="today" aria-pressed="true">Today</button><button id="ever" aria-pressed="false">All time</button></div><p id="boardnote" role="status">Loading scores…</p><div id="board-list"></div><p class="small">Tap a name for each object. 100 points a tank, 1 per drop left over, 100 for beating the machine.</p></div>
+  <nav><button id="practice" class="wide">Practice</button></nav>
+  <p class="small">Your name and scores are public. Winning drawings are saved to check scores.</p>
+</section>
+<main hidden>
+  <header>
+    <p id="count"></p>
+    <h1>Draw <span id="target">…</span></h1>
+    <p>Get it recognized before your ink runs out.</p>
+  </header>
+  <div class="meter"><span id="tankname">Ink tank</span><b id="left"></b><div id="tank"><div id="level"></div></div></div>
+  <div id="board">
+    <canvas id="pad" aria-label="Drawing area"></canvas>
+    <p id="hint" role="status"></p>
+  </div>
+  <div class="meter"><span>How sure it is</span><b>needs 80%</b><div id="bar"><div id="fill"></div><i></i></div></div>
+  <p id="guess" aria-live="polite">Loading the model…</p>
+  <dl>
+    <div><dt>Ink used</dt><dd id="ink">0</dd></div>
+    <div><dt>Your best</dt><dd id="best">–</dd></div>
+    <div><dt>Machine’s best</dt><dd id="record">–</dd></div>
+  </dl>
+  <nav><button id="clear">Start over</button><button id="next">Next object</button></nav>
+  <footer><button id="quit">Home</button> <button id="log">Copy play log</button> <span>Sketch data: Google Quick, Draw! (CC BY 4.0)</span><p id="speed" hidden></p></footer>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

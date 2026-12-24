@@ -1,0 +1,7 @@
+{
+  "name": "smidge-scores",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "smidge-scores", "database_id": "47b9cefe-7136-4642-ae63-18008aab4231" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }]
+}
