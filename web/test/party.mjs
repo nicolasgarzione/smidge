@@ -1,8 +1,8 @@
-// Two friends on separate phones play today's game against the running scores service, then we try to cheat it. Usage: node test/party.mjs URL OUT_DIR
+// Two friends on separate phones play today's game against the running scores service, then we try to cheat it. Usage: node test/party.mjs URL OUT_DIR [SCORES_URL]
 import { chromium } from 'playwright-core'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-const [url, out] = process.argv.slice(2), attack = JSON.parse(readFileSync(new URL('../../reports/attack-latest.json', import.meta.url)))
+const [url, out, api = url] = process.argv.slice(2), attack = JSON.parse(readFileSync(new URL('../../reports/attack-latest.json', import.meta.url)))
 const b = await chromium.launch({ channel: 'chrome' }), errors = [], tag = Math.random().toString(36).slice(2, 6)
 const phone = async () => {
   const p = await (await b.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2 })).newPage()
@@ -54,12 +54,12 @@ await page.click('#ever'); assert.ok((await read()).some(r => r.head[1] === B));
 await page.locator('details summary').first().click(); await page.screenshot({ path: `${out}/scores.png`, fullPage: true })
 // Cheating straight at the service.
 const mine = await page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.endsWith(':names')); return { ...Object.values(JSON.parse(localStorage[k]))[0], model: k.split(':')[1] } })
-const post = async (path, body) => { const r = await fetch(new URL(path, url), { method: 'POST', body: JSON.stringify(body) }); return [r.status, (await r.json()).error] }
-const { day } = await (await fetch(new URL('/api/board', url))).json(), none = [[], [], [], [], []], line = [[[0, .5], [.8, .5]]], ok = { ...mine, day, wins: none }
+const post = async (path, body) => { const r = await fetch(new URL(path, api), { method: 'POST', body: JSON.stringify(body) }); return [r.status, (await r.json()).error] }
+const { day } = await (await fetch(new URL('/api/board', api))).json(), none = [[], [], [], [], []], line = [[[0, .5], [.8, .5]]], ok = { ...mine, day, wins: none }
 const big = [Array.from({ length: 200 }, (_, i) => [i % 2, i / 200])]
 for (const [what, body, want] of [['wrong token', { ...ok, token: 'x' }, 403], ['old day', { ...ok, day: '2026-01-01' }, 410], ['too much ink', { ...ok, wins: [[big], [], [], [], []] }, 400],
   ['tiny drawing', { ...ok, wins: [[[[[.5, .5], [.6, .5]]]], [], [], [], []] }, 400], ['six tanks', { ...ok, wins: [Array(6).fill(line), [], [], [], []] }, 400], ['made-up total', { ...ok, total: 99999 }, 200], ['junk', { ...ok, wins: 'lots' }, 400], ['not json', undefined, 400]]) {
   const [status, error] = await post('/api/score', body); console.log(what, status, error ?? ''); assert.equal(status, want, what)
 }
-const after = (await (await fetch(new URL('/api/board', url))).json()).today.find(r => r.name === A); assert.equal(after.total, +rows[0].head[2])
+const after = (await (await fetch(new URL('/api/board', api))).json()).today.find(r => r.name === A); assert.equal(after.total, +rows[0].head[2])
 assert.deepEqual(errors, []); console.log('party ok'); await b.close()
