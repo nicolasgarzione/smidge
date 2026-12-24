@@ -10,3 +10,4 @@ reports/shots/
 *.svg.png
 .wrangler/
 docs/playtests.md
+backups/
