@@ -3,6 +3,8 @@ import { chromium } from 'playwright-core'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const [url, out, api = url] = process.argv.slice(2), attack = JSON.parse(readFileSync(new URL('../../reports/attack-latest.json', import.meta.url)))
+// Fake players once appeared on the real scoreboard and alarmed people. Local only.
+for (const u of [url, api]) if (!/^(localhost|127\.|192\.168\.)/.test(new URL(u).hostname)) { console.error('Refusing to add test players to a live scoreboard.'); process.exit(1) }
 const b = await chromium.launch({ channel: 'chrome' }), errors = [], tag = Math.random().toString(36).slice(2, 6)
 const phone = async () => {
   const p = await (await b.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2 })).newPage()
