@@ -41,10 +41,16 @@ export function score(name: string, day: string, wins: unknown): Turn {
 async function join(body: any, env: Env) {
   const checked = checkName(body?.name)
   if ('error' in checked) throw new Refuse(400, checked.error)
-  const token = crypto.randomUUID(), key = nameKey(checked.name)
+  const key = nameKey(checked.name)
+  // Coming back: a browser that already owns the name proves it here, before playing rather than after.
+  if (typeof body.token === 'string') {
+    const mine = await env.DB.prepare('SELECT name FROM players WHERE key = ? AND token = ?').bind(key, await hash(body.token)).first<{ name: string }>()
+    if (mine) return { name: mine.name, token: body.token }
+  }
+  const token = crypto.randomUUID()
   const made = await env.DB.prepare('INSERT INTO players (key, name, token, created) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING')
     .bind(key, checked.name, await hash(token), Date.now()).run()
-  if (!made.meta.changes) throw new Refuse(409, 'That name is taken. Add an initial?')
+  if (!made.meta.changes) throw new Refuse(409, 'That name is taken on another phone or browser. Add an initial?')
   return { name: checked.name, token }
 }
 

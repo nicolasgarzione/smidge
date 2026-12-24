@@ -269,7 +269,7 @@ async function start() {
     button.disabled = true; $('joinerror').textContent = ''
     try {
       // A name belongs to the phone that first used it. Several friends can keep names on one phone.
-      const who = owned[wanted.toLowerCase()] ?? await api<{ name: string; token: string }>('/api/join', { name: wanted })
+      const who = await api<{ name: string; token: string }>('/api/join', { name: wanted, token: owned[wanted.toLowerCase()]?.token })
       try { localStorage.setItem('smidge:names', JSON.stringify({ ...owned, [who.name.toLowerCase()]: who })) } catch { /* private mode */ }
       const day = dayOf(Date.now())
       box.value = ''; box.blur(); turn = newTurn(who.name, { objects: daily(day, all) }, day); save(); play(); open(all.indexOf(current(turn).object))
