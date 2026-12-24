@@ -1,122 +1,122 @@
 [
  {
   "name": "ice cream",
-  "typical": 49.6,
-  "record": 22.8
+  "typical": 50.0,
+  "record": 12.9
  },
  {
   "name": "snowman",
-  "typical": 57.6,
-  "record": 32.6
+  "typical": 56.8,
+  "record": 17.8
  },
  {
   "name": "umbrella",
   "typical": 51.8,
-  "record": 21.8
+  "record": 13.1
  },
  {
   "name": "butterfly",
-  "typical": 78.8,
-  "record": 35.5
+  "typical": 78.3,
+  "record": 22.5
  },
  {
   "name": "giraffe",
   "typical": 58.9,
-  "record": 23.7
+  "record": 15.9
  },
  {
   "name": "crown",
-  "typical": 59.0,
-  "record": 25.4
+  "typical": 58.8,
+  "record": 17.2
  },
  {
   "name": "headphones",
   "typical": 54.7,
-  "record": 24.6
+  "record": 14.3
  },
  {
   "name": "wine glass",
-  "typical": 50.2,
-  "record": 18.7
+  "typical": 49.2,
+  "record": 11.0
  },
  {
   "name": "stairs",
-  "typical": 26.5,
-  "record": 17.8
+  "typical": 26.6,
+  "record": 10.3
  },
  {
   "name": "eye",
-  "typical": 68.8,
-  "record": 31.1
+  "typical": 67.8,
+  "record": 19.2
  },
  {
   "name": "envelope",
-  "typical": 60.9,
-  "record": 35.0
+  "typical": 60.8,
+  "record": 22.5
  },
  {
   "name": "snowflake",
-  "typical": 59.6,
-  "record": 25.1
+  "typical": 59.4,
+  "record": 18.7
  },
  {
   "name": "octopus",
-  "typical": 73.5,
-  "record": 27.6
+  "typical": 73.6,
+  "record": 20.9
  },
  {
   "name": "sailboat",
   "typical": 54.8,
-  "record": 28.5
+  "record": 16.8
  },
  {
   "name": "skull",
-  "typical": 79.2,
-  "record": 34.5
+  "typical": 79.4,
+  "record": 24.7
  },
  {
   "name": "apple",
-  "typical": 51.8,
-  "record": 27.6
+  "typical": 51.9,
+  "record": 19.2
  },
  {
   "name": "fish",
-  "typical": 49.4,
-  "record": 28.2
+  "typical": 48.8,
+  "record": 16.1
  },
  {
   "name": "cactus",
   "typical": 59.0,
-  "record": 29.2
+  "record": 17.2
  },
  {
   "name": "rabbit",
-  "typical": 79.4,
-  "record": 33.2
+  "typical": 78.9,
+  "record": 17.2
  },
  {
   "name": "hot air balloon",
-  "typical": 58.1,
-  "record": 27.7
+  "typical": 57.3,
+  "record": 17.5
  },
  {
   "name": "pineapple",
-  "typical": 81.6,
-  "record": 32.9
+  "typical": 83.1,
+  "record": 18.6
  },
  {
   "name": "camera",
   "typical": 65.6,
-  "record": 38.1
+  "record": 20.3
  },
  {
   "name": "snail",
-  "typical": 73.8,
-  "record": 37.2
+  "typical": 71.0,
+  "record": 21.0
  },
  {
   "name": "house",
   "typical": 60.2,
-  "record": 35.7
+  "record": 18.7
  }
 ]

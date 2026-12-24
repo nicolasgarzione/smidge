@@ -3,7 +3,8 @@ import math
 import numba as nb
 import numpy as np
 
-SIZE, EPS, FRAME, WIN = 64, 2 / 255, 0.70, 0.80
+SIZE, EPS, WIN = 64, 2 / 255, 0.80
+FIT = 0.90  # the model sees every drawing zoomed to this size
 SHIFTS = [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]
 
 
@@ -44,6 +45,16 @@ def span(strokes):
         return 0.0
     xs, ys = [q[0] for q in p], [q[1] for q in p]
     return max(max(xs) - min(xs), max(ys) - min(ys))
+
+
+def fit(strokes):
+    """Centre the drawing and zoom it so its longer side is FIT. Size on the canvas then can't matter."""
+    p = [q for s in strokes for q in s]
+    xs, ys = [q[0] for q in p], [q[1] for q in p]
+    side = max(max(xs) - min(xs), max(ys) - min(ys))
+    k = FIT / side if side > 0 else 1.0
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    return [[((x - cx) * k + .5, (y - cy) * k + .5) for x, y in s] for s in strokes]
 
 
 def segments(strokes):

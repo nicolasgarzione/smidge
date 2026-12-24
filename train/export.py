@@ -43,7 +43,7 @@ dev = "mps" if torch.backends.mps.is_available() else "cpu"
 acc = lambda n: (lambda o: (o[0].argmax(1) == o[1]).float().mean().item())(evaluate(n.to(dev), "valid", dev))
 a32, a8 = acc(net), acc(qnet)
 (WEB / "model.bin").write_bytes(blob)
-(WEB / "model.json").write_text(json.dumps(dict(version=name, temperature=T, categories=cats + ["not a drawing"], layers=layers)))
+(WEB / "model.json").write_text(json.dumps(dict(version=f"{name}-r2", temperature=T, categories=cats + ["not a drawing"], layers=layers)))
 
 def probs(images):
     with torch.no_grad():
@@ -55,7 +55,7 @@ pts, off, lab = load("attack")
 N, stats = 100, {}
 for i, c in enumerate(cats):
     ss = [[smooth(s) for s in sketch_strokes(pts, off, j, 0.75)] for j in np.where(lab == i)[0][:N]]
-    P = probs(np.stack([raster(s, sh) for s in ss for sh in SHIFTS])).reshape(len(ss), 5, -1).mean(1)
+    P = probs(np.stack([raster(f, sh) for f in map(fit, ss) for sh in SHIFTS])).reshape(len(ss), 5, -1).mean(1)
     ok = (P.argmax(1) == i) & (P[:, i] >= WIN)
     inks = [ink(s) for s, o in zip(ss, ok) if o]
     stats[c] = dict(rate=float(ok.mean()), median=float(np.median(inks)) if inks else None,
@@ -67,11 +67,11 @@ rng = np.random.default_rng(1); fx = []
 odd = [[[(0.5, 0.5)]], [[(0.0, 0.0), (1.0, 1.0)]], [[(0.01, 0.99)], [(0.99, 0.01), (0.99, 0.6)]],
        [[(float(.5 + .4 * np.cos(t / 9) * t / 200), float(.5 + .4 * np.sin(t / 9) * t / 200)) for t in range(200)]],
        [[(0.2, 0.2), (0.8, 0.2)], [(0.2, 0.2), (0.8, 0.2)]], [[(0.3, 0.3), (0.3, 0.3), (0.3, 0.3)]]]
-for k, st in enumerate(odd + [sketch_strokes(pts, off, j, 0.75) for j in rng.integers(0, len(lab), 44)]):
+for k, st in enumerate(odd + [sketch_strokes(pts, off, j, float(rng.uniform(.15, 1))) for j in rng.integers(0, len(lab), 44)]):
     sm = [smooth(s) for s in st]
-    P = probs(np.stack([raster(sm, s) for s in SHIFTS])).mean(0); t = int(P.argmax())
+    P = probs(np.stack([raster(fit(sm), s) for s in SHIFTS])).mean(0); t = int(P.argmax())
     fx.append(dict(strokes=[[list(p) for p in s] for s in st], counts=[len(s) for s in sm], ink=ink(sm), span=span(sm),
-                   pixels=np.round(raster(sm), 4).ravel().tolist(), top=t, p=float(P[t]), win=bool(P[t] >= WIN and span(sm) >= FRAME)))
+                   pixels=np.round(raster(fit(sm)), 4).ravel().tolist(), top=t, p=float(P[t]), win=bool(P[t] >= WIN)))
 (SHARED / "fixtures.json").write_text(json.dumps(fx))
 print(json.dumps(dict(float_acc=a32, byte_acc=a8, kb=len(blob) / 1024, targets_ge_60=len(good))))
 for c in sorted(good, key=lambda c: -stats[c]["rate"]):

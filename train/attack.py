@@ -22,16 +22,23 @@ pts, off, lab = load("attack")
 names = [t["name"] for t in json.loads((HERE.parent / "web/public/targets.json").read_text())][a.skip:a.skip + a.targets]
 out = a.name + (f"-{a.skip}" if a.skip else "")
 rng = np.random.default_rng(0)
+MARGIN = .08  # records must win clearly, not by a hair no person could reproduce
+SIZE_MIN = .40  # the machine has no finger wobble, so it isn't allowed to draw smaller than this
+
+
+def size(d):
+    """Longer side, ignoring dots and specks: otherwise a stray dot makes a tiny drawing pass as a big one."""
+    return span([s for s in d if ink([s]) > 1.6])
 
 
 def score(draws, tids):
     """(five-copy target probability, is a win) for each smoothed drawing."""
-    im = np.stack([raster(d, s) for d in draws for s in SHIFTS])
+    im = np.stack([raster(f, s) for f in map(fit, draws) for s in SHIFTS])
     with torch.no_grad():
         P = torch.cat([(net(torch.from_numpy(im[i:i + 4096])[:, None].to(dev)) / T).softmax(1).cpu()
                        for i in range(0, len(im), 4096)]).numpy().reshape(len(draws), 5, -1).mean(1)
     p = P[np.arange(len(draws)), tids]
-    win = (P.argmax(1) == tids) & (p >= WIN) & np.array([span(d) >= FRAME for d in draws])
+    win = (P.argmax(1) == tids) & (p >= WIN + MARGIN) & np.array([size(d) >= SIZE_MIN for d in draws])
     return p, win
 
 
@@ -74,15 +81,15 @@ def trim(pool, tid):
 
 def scribble(tid):
     def rand():
-        return [[tuple(map(float, rng.random(2))) for _ in range(rng.integers(2, 6))] for _ in range(rng.integers(1, 4))]
+        return [[tuple(map(float, .25 + .5 * rng.random(2))) for _ in range(rng.integers(2, 6))] for _ in range(rng.integers(1, 4))]
     live = [rand() for _ in range(256)]
     p, w = score(live, np.full(256, tid))
     keep = np.argsort(-p)[:24]; live = [live[i] for i in keep]; p = p[keep]
     for step in range(a.steps):
-        cand = [nudge(d, .15 if step < a.steps / 2 else .06) for d in live for _ in range(10)]
+        cand = [nudge(d, .08 if step < a.steps / 2 else .03) for d in live for _ in range(10)]
         q, w = score(cand, np.full(len(cand), tid))
         for j, c in enumerate(cand):
-            if q[j] > p[j // 10] and span(c) >= FRAME:
+            if q[j] > p[j // 10] and size(c) >= SIZE_MIN:
                 live[j // 10], p[j // 10] = c, q[j]
     return trim(live, tid)
 
@@ -90,7 +97,7 @@ def scribble(tid):
 res, t0 = {}, time.time()
 for n in names:
     tid = cats.index(n)
-    pool = [[smooth(s) for s in sketch_strokes(pts, off, j, .72)] for j in np.where(lab == tid)[0][:200]]
+    pool = [[smooth(s) for s in sketch_strokes(pts, off, j, SIZE_MIN + .02)] for j in np.where(lab == tid)[0][:200]]
     r = {"typical": None}
     for kind, d in (("trim", trim(pool, tid)), ("random", scribble(tid))):
         r[kind] = None if d is None else dict(ink=round(ink(d), 1), strokes=d)

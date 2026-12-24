@@ -11,7 +11,8 @@ await page.addInitScript(() => {
   new PerformanceObserver(l => l.getEntries().forEach(e => { window.seen.longest = Math.max(window.seen.longest, Math.round(e.duration)) })).observe({ entryTypes: ['longtask'] })
 })
 await page.goto(url); await page.click('#practice')
-await page.click('#next'); await page.waitForTimeout(500)
+for (let i = 0; i < 3; i++) await page.click('#next')  // butterfly: circles won't win early
+await page.waitForTimeout(500)
 await page.evaluate(() => { window.seen.longest = 0 })
 const cdp = await page.context().newCDPSession(page), r = await page.locator('#pad').boundingBox()
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: +slow })

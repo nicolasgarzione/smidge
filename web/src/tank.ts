@@ -3,7 +3,7 @@ import { ink, smooth } from './core.ts'
 import type { Pt, Stroke } from './core.ts'
 
 export const TANKS = 5
-const FLOOR = 15 // one straight stroke across 70% of the canvas: nothing cheaper can win
+const FLOOR = 3
 
 /** Tanks 1–5 shrink evenly from a typical person's ink to 10% above the machine's record. After that, one drop under your best. */
 export function capacity(level: number, typical: number, record: number, best: number): number {

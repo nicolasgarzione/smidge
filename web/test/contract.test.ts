@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { ink, judge, raster, smooth, span } from '../src/core.ts'
+import { fit, ink, judge, raster, smooth, span } from '../src/core.ts'
 import type { Stroke } from '../src/core.ts'
 import { loadFast, loadModel } from '../src/net.ts'
 
@@ -17,7 +17,7 @@ test('Python and TypeScript agree on every shared drawing', () => {
     assert.deepEqual(s.map(q => q.length), f.counts, `smoothing, drawing ${n}`)
     assert.ok(Math.abs(ink(s) - f.ink) < 0.01, `ink, drawing ${n}`)
     assert.ok(Math.abs(span(s) - f.span) < 1e-6, `frame, drawing ${n}`)
-    raster(s).forEach((v, i) => { worstPixel = Math.max(worstPixel, Math.abs(v - f.pixels[i])) })
+    raster(fit(s)).forEach((v, i) => { worstPixel = Math.max(worstPixel, Math.abs(v - f.pixels[i])) })
     const v = judge(s, f.top, run)
     worstP = Math.max(worstP, Math.abs(v.p - f.p))
     assert.equal(v.top, f.top, `top answer, drawing ${n}`)
@@ -27,6 +27,14 @@ test('Python and TypeScript agree on every shared drawing', () => {
   assert.ok(worstPixel <= 0.01); assert.ok(worstP <= 0.01)
 })
 
+test('size makes no difference to the guess, and smaller is cheaper', () => {
+  const at = (d: Stroke[], k: number) => d.map(s => s.map(([x, y]): [number, number] => [.5 + (x - .5) * k, .5 + (y - .5) * k]))
+  for (const f of fixtures.slice(6)) {
+    const big = at((f.strokes as Stroke[]).map(smooth), 0.7 / f.span), small = at(big, 0.4)
+    const a = judge(big, f.top, run), b = judge(small, f.top, run)
+    assert.ok(Math.abs(a.p - b.p) < 1e-3); assert.ok(ink(small) < ink(big))
+  }
+})
 test('the SIMD runner gives the same answers', async () => {
   const fast = await loadFast(JSON.parse(read('../public/model.json').toString()), new Uint8Array(bin).buffer, read('../src/kernel.wasm'))
   let worst = 0

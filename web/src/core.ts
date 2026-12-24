@@ -1,7 +1,9 @@
 // Shared rules in TypeScript. Must match shared/CONTRACT.md and train/core.py.
 export type Pt = [number, number]
 export type Stroke = Pt[]
-export const SIZE = 64, EPS = 2 / 255, FRAME = 0.7, WIN = 0.8
+export const SIZE = 64, EPS = 2 / 255, WIN = 0.8
+/** The model sees every drawing zoomed to this size. */
+export const FIT = 0.9
 export const SHIFTS: Pt[] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]
 
 function segDist(p: Pt, a: Pt, b: Pt): number {
@@ -44,6 +46,14 @@ export function span(strokes: Stroke[]): number {
   return x1 < x0 ? 0 : Math.max(x1 - x0, y1 - y0)
 }
 
+/** Centre the drawing and zoom it so its longer side is FIT. Size on the canvas then can't matter. */
+export function fit(strokes: Stroke[]): Stroke[] {
+  const xs = strokes.flatMap(s => s.map(p => p[0])), ys = strokes.flatMap(s => s.map(p => p[1])), side = span(strokes)
+  const k = side > 0 ? FIT / side : 1, mid = (v: number[]) => (v.reduce((a, b) => Math.min(a, b)) + v.reduce((a, b) => Math.max(a, b))) / 2
+  const cx = mid(xs), cy = mid(ys)
+  return strokes.map(s => s.map(([x, y]): Pt => [(x - cx) * k + 0.5, (y - cy) * k + 0.5]))
+}
+
 function drawSeg(img: Float32Array, ax: number, ay: number, bx: number, by: number) {
   const x0 = Math.max(0, Math.floor(Math.min(ax, bx) - 2)), x1 = Math.min(SIZE - 1, Math.ceil(Math.max(ax, bx) + 2))
   const y0 = Math.max(0, Math.floor(Math.min(ay, by) - 2)), y1 = Math.min(SIZE - 1, Math.ceil(Math.max(ay, by) + 2))
@@ -66,19 +76,19 @@ export function raster(strokes: Stroke[], shift: Pt = [0, 0]): Float32Array {
   return img
 }
 
-export interface Verdict { probs: Float32Array; top: number; p: number; ink: number; span: number; win: boolean }
+export interface Verdict { probs: Float32Array; top: number; p: number; ink: number; win: boolean }
 
 /** Judge smoothed strokes against a target. shifts = 1 for the live bar, 5 for the real check. */
 export function judge(strokes: Stroke[], target: number, run: (img: Float32Array) => Float32Array, shifts = 5): Verdict {
+  const zoomed = fit(strokes)
   let probs = new Float32Array(0)
   for (let k = 0; k < shifts; k++) {
-    const p = run(raster(strokes, SHIFTS[k]))
+    const p = run(raster(zoomed, SHIFTS[k]))
     if (!k) probs = new Float32Array(p.length)
     for (let i = 0; i < p.length; i++) probs[i] += p[i] / shifts
   }
   let top = 0
   for (let i = 1; i < probs.length; i++) if (probs[i] > probs[top]) top = i
-  const sp = span(strokes)
-  return { probs, top, p: probs[target], ink: ink(strokes), span: sp,
-    win: shifts === 5 && top === target && probs[target] >= WIN && sp >= FRAME }
+  return { probs, top, p: probs[target], ink: ink(strokes),
+    win: shifts === 5 && top === target && probs[target] >= WIN }
 }

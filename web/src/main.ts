@@ -1,4 +1,4 @@
-import { FRAME, WIN, ink, smooth, span } from './core.ts'
+import { WIN, ink, smooth } from './core.ts'
 import type { Pt, Stroke } from './core.ts'
 import { TANKS, capacity, pour } from './tank.ts'
 import { OBJECTS, advance, clearTank, current, daily, dayOf, fail, newTurn, total } from './turn.ts'
@@ -84,11 +84,10 @@ async function start() {
     $('fill').style.transform = `scaleX(${shown})`
     const order = [...v.probs.keys()].sort((a, b) => v.probs[b] - v.probs[a]).slice(0, 3)
     $('guess').textContent = 'I see: ' + order.map(i => `${names[i]} ${Math.round(v.probs[i] * 100)}%`).join(', ')
-    $('hint').textContent = v.p >= WIN && span(s) < FRAME ? 'I see it! Now make it fill more of the canvas.' : ''
     if (final && v.win) {
       strokes = s; live = null; pointer = -1; waiting = null  // the judged drawing is the one that counts
-      gauge(); paint(); win(v.ink, v.p)
-    } else if (final && dry && !waiting) lose(v, s)
+      won = true; gauge(); paint(); win(v.ink, v.p)
+    } else if (final && dry && !waiting) lose(v)
   }
 
   function win(drops: number, p: number) {
@@ -108,11 +107,11 @@ async function start() {
     else $('guess').textContent = `Got it! ${drops.toFixed(1)} drops${beat ? ', and you beat the machine!' : tank === TANKS - 1 ? '. That was the last tank. Now beat yourself.' : `, ${(cap - drops).toFixed(1)} to spare.`}`
     $('clear').textContent = turn?.over ? onward() : `Next tank: ${next.toFixed(1)}`; $('clear').className = 'go'; showBest(); status()
   }
-  function lose(v: FromWorker['v'], s: Stroke[]) {
+  function lose(v: FromWorker['v']) {
     const saw = names[v.top], sure = Math.floor(v.p * 100)
     lost = true; board.classList.add('lost'); log('dry', { saw, p: v.p, strokes: drawing() })
     $('guess').textContent = 'Out of ink! ' + (v.top !== target() ? `It saw ${saw}.`
-      : v.p >= WIN && span(s) < FRAME ? 'It got it, but the drawing was too small.' : `It was only ${sure}% sure.`)
+      : `It was only ${sure}% sure.`)
     $('hint').textContent = ''; $('clear').className = 'go'
     if (turn) { fail(turn); save(); status() }
     $('clear').textContent = !turn ? 'Refill and retry' : turn.over ? onward() : 'Use spare refill'
@@ -131,7 +130,9 @@ async function start() {
   type Row = { name: string; day: string; total: number; results: Omit<Result, 'wins'>[] }
   type Board = { day: string; objects: string[]; today: Row[]; best: Row[] }
   let scores: Board | null = null, tab: 'today' | 'best' = 'today', me = '', poll = 0
-  const tokens = () => stored<Record<string, { name: string; token: string }>>('names') ?? {}
+  // Names outlive model versions. The second key is where the first public version kept them.
+  type Names = Record<string, { name: string; token: string }>
+  const tokens = (): Names => { try { return JSON.parse(localStorage.getItem('smidge:names') ?? localStorage.getItem('smidge:strong1:names') ?? '{}') } catch { return {} } }
   class Refused extends Error {}
   async function api<T>(path: string, body?: unknown): Promise<T> {
     const r = await fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) } : { signal: AbortSignal.timeout(10000) })
@@ -269,7 +270,7 @@ async function start() {
     try {
       // A name belongs to the phone that first used it. Several friends can keep names on one phone.
       const who = owned[wanted.toLowerCase()] ?? await api<{ name: string; token: string }>('/api/join', { name: wanted })
-      set('names', JSON.stringify({ ...owned, [who.name.toLowerCase()]: who }))
+      try { localStorage.setItem('smidge:names', JSON.stringify({ ...owned, [who.name.toLowerCase()]: who })) } catch { /* private mode */ }
       const day = dayOf(Date.now())
       box.value = ''; box.blur(); turn = newTurn(who.name, { objects: daily(day, all) }, day); save(); play(); open(all.indexOf(current(turn).object))
     } catch (err) { $('joinerror').textContent = err instanceof Refused ? err.message : 'Can’t reach the scoreboard. Try again, or use Practice.' }

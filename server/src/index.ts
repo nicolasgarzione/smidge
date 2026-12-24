@@ -3,7 +3,7 @@
 import targets from '../../web/public/targets.json'
 import model from '../../web/public/model.json'
 import { checkName, nameKey } from '../../web/src/names.ts'
-import { FRAME, ink, span } from '../../web/src/core.ts'
+import { ink } from '../../web/src/core.ts'
 import type { Stroke } from '../../web/src/core.ts'
 import { TANKS, capacity } from '../../web/src/tank.ts'
 import { advance, clearTank, daily, dayOf, newTurn, total } from '../../web/src/turn.ts'
@@ -31,7 +31,7 @@ export function score(name: string, day: string, wins: unknown): Turn {
     if (!Array.isArray(drawings) || drawings.length > TANKS) throw new Refuse(400, 'Too many tanks.')
     drawings.forEach((d: unknown, tank) => {
       const cap = capacity(tank, t.typical, t.record, Infinity)
-      if (!isDrawing(d) || ink(d) > cap + 0.05 || span(d) < FRAME - 0.001) throw new Refuse(400, 'That drawing breaks the rules.')
+      if (!isDrawing(d) || ink(d) > cap + 0.05) throw new Refuse(400, 'That drawing breaks the rules.')
       clearTank(turn, ink(d), cap, t.record)
     })
   })

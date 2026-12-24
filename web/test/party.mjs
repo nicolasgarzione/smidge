@@ -53,12 +53,13 @@ page = ana; await page.waitForSelector(`details[data-name="${B}"]`, { timeout: 2
 await page.click('#ever'); assert.ok((await read()).some(r => r.head[1] === B)); await page.click('#today')
 await page.locator('details summary').first().click(); await page.screenshot({ path: `${out}/scores.png`, fullPage: true })
 // Cheating straight at the service.
-const mine = await page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.endsWith(':names')); return { ...Object.values(JSON.parse(localStorage[k]))[0], model: k.split(':')[1] } })
+const mine = await page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.endsWith(':names')); return { ...Object.values(JSON.parse(localStorage[k]))[0], } })
+mine.model = (await (await fetch(new URL('model.json', url))).json()).version
 const post = async (path, body) => { const r = await fetch(new URL(path, api), { method: 'POST', body: JSON.stringify(body) }); return [r.status, (await r.json()).error] }
 const { day } = await (await fetch(new URL('/api/board', api))).json(), none = [[], [], [], [], []], line = [[[0, .5], [.8, .5]]], ok = { ...mine, day, wins: none }
 const big = [Array.from({ length: 200 }, (_, i) => [i % 2, i / 200])]
 for (const [what, body, want] of [['wrong token', { ...ok, token: 'x' }, 403], ['old day', { ...ok, day: '2026-01-01' }, 410], ['too much ink', { ...ok, wins: [[big], [], [], [], []] }, 400],
-  ['tiny drawing', { ...ok, wins: [[[[[.5, .5], [.6, .5]]]], [], [], [], []] }, 400], ['six tanks', { ...ok, wins: [Array(6).fill(line), [], [], [], []] }, 400], ['made-up total', { ...ok, total: 99999 }, 200], ['junk', { ...ok, wins: 'lots' }, 400], ['not json', undefined, 400]]) {
+ ['six tanks', { ...ok, wins: [Array(6).fill(line), [], [], [], []] }, 400], ['made-up total', { ...ok, total: 99999 }, 200], ['junk', { ...ok, wins: 'lots' }, 400], ['not json', undefined, 400]]) {
   const [status, error] = await post('/api/score', body); console.log(what, status, error ?? ''); assert.equal(status, want, what)
 }
 const after = (await (await fetch(new URL('/api/board', api))).json()).today.find(r => r.name === A); assert.equal(after.total, +rows[0].head[2])
