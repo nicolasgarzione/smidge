@@ -32,7 +32,7 @@ for (const t of targets.slice(0, 6)) {
   await page.click('#next')
 }
 // Climb every tank with one drawing, then check that it no longer fits, and that a refill works.
-for (let i = 0; !(await text('target')).includes('ice cream') && i < 30; i++) await page.click('#next')
+for (let i = 0; !(await text('target')).includes('ice cream') && i < targets.length; i++) await page.click('#next')
 const caps = []
 const has = c => page.waitForFunction(c => document.querySelector('#board').classList.contains(c), c, { timeout: 3000 })
 for (let i = 1; i < 5; i++) { caps.push(await text('left')); await draw(attack['ice cream'].trim.strokes); await has('won'); await page.click('#clear') }

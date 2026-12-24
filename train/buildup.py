@@ -20,6 +20,6 @@ for name in sys.argv[1:]:
         d, line = [], []
         for label, add in steps:
             d += [smooth(s) for s in add]
-            with torch.no_grad(): p = (net(torch.from_numpy(np.stack([raster(d, s) for s in SHIFTS]))[:, None]) / ck["T"]).softmax(1).mean(0)
+            with torch.no_grad(): p = (net(torch.from_numpy(np.stack([raster(fit(d), s) for s in SHIFTS]))[:, None]) / ck["T"]).softmax(1).mean(0)
             t = int(p.argmax()); line.append(f"{label} {p[cats.index(obj)]:.0%}" + ("" if cats[t] == obj else f" (says {cats[t]})"))
         print(name, obj, "|", " → ".join(line))

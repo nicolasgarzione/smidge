@@ -38,7 +38,13 @@ export function score(name: string, day: string, wins: unknown): Turn {
   return turn
 }
 
+/** Refuse pages left open from before a release: at joining, so nobody plays a whole turn that can't count. */
+function current(body: any) {
+  if (body?.model !== model.version) throw new Refuse(410, 'The game was updated. Reload to play the new version.')
+}
+
 async function join(body: any, env: Env) {
+  current(body)
   const checked = checkName(body?.name)
   if ('error' in checked) throw new Refuse(400, checked.error)
   const key = nameKey(checked.name)
@@ -58,7 +64,7 @@ async function submit(body: any, env: Env) {
   const key = nameKey(String(body?.name ?? ''))
   const player = await env.DB.prepare('SELECT name, token FROM players WHERE key = ?').bind(key).first<{ name: string; token: string }>()
   if (!player || player.token !== await hash(String(body?.token ?? ''))) throw new Refuse(403, 'This phone doesn’t own that name.')
-  if (body.model !== model.version) throw new Refuse(410, 'The game was updated. Reload to play the new version.')
+  current(body)
   // Yesterday still counts, for turns that run past midnight.
   if (![dayOf(Date.now()), dayOf(Date.now() - 864e5)].includes(body.day)) throw new Refuse(410, 'That day’s game is over.')
   const turn = score(player.name, body.day, body.wins), results = turn.results.map(({ wins, ...r }) => r)

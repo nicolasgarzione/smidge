@@ -16,7 +16,7 @@ def run(name):
     for n in names:
         t = cats.index(n); S = [[smooth(s) for s in sketch_strokes(pts, off, j, .8)] for j in np.where(lab == t)[0][:300]]
         pre = [(k, m) for k, s in enumerate(S) for m in range(max(1, len(s) - 6), len(s) + 1)]
-        im = np.stack([raster(S[k][:m]) for k, m in pre])
+        im = np.stack([raster(fit(S[k][:m])) for k, m in pre])
         with torch.no_grad(): P = (net(torch.from_numpy(im)[:, None].to("mps")) / ck["T"]).softmax(1).cpu().numpy()
         order = np.argsort(np.argsort([len(s) for s in S], kind="stable")) * 4 // len(S)
         for k, s in enumerate(S):

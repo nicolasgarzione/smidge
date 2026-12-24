@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { advance, clearTank, current, daily, dayOf, fail, newTurn, total } from '../src/turn.ts'
@@ -25,6 +26,13 @@ test('the daily game is the same for everyone and rotates', () => {
   for (const d of days) { assert.deepEqual(daily(d, names), daily(d, [...names])); assert.equal(new Set(daily(d, names)).size, 5) }
   assert.ok(new Set(days.flatMap(d => daily(d, names))).size > 14)
   assert.equal(dayOf(Date.parse('2027-01-02T04:59:00Z')), '2027-01-01'); assert.equal(dayOf(Date.parse('2027-01-02T05:01:00Z')), '2027-01-02')
+})
+test('no object comes back within a week', () => {
+  const all = JSON.parse(readFileSync(new URL('../public/targets.json', import.meta.url), 'utf8')).map((t: { name: string }) => t.name), last = new Map<string, number>()
+  for (let k = 0; k < 400; k++) for (const o of daily(new Date(Date.UTC(2026, 11, 25 + k)).toISOString().slice(0, 10), all)) {
+    assert.ok(k - (last.get(o) ?? -99) >= 7, `${o} on day ${k}`); last.set(o, k)
+  }
+  assert.equal(last.size, all.length)
 })
 test('names: ordinary ones pass, abuse and lookalikes do not', () => {
   for (const n of ['Nicolas', 'José', 'Ana B', 'Scunthorpe', 'Cassandra', "O'Neil", 'DJ 2']) assert.ok('name' in checkName(n), n)

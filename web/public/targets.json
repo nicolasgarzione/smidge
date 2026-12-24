@@ -1,122 +1,302 @@
 [
  {
   "name": "ice cream",
-  "typical": 50.0,
-  "record": 12.9
+  "typical": 48.3,
+  "record": 13.1
  },
  {
   "name": "snowman",
-  "typical": 56.8,
-  "record": 17.8
+  "typical": 57.0,
+  "record": 18.3
  },
  {
   "name": "umbrella",
-  "typical": 51.8,
-  "record": 13.1
+  "typical": 52.0,
+  "record": 11.4
  },
  {
   "name": "butterfly",
   "typical": 78.3,
-  "record": 22.5
+  "record": 22.8
  },
  {
   "name": "giraffe",
-  "typical": 58.9,
-  "record": 15.9
+  "typical": 59.1,
+  "record": 14.5
  },
  {
   "name": "crown",
-  "typical": 58.8,
-  "record": 17.2
+  "typical": 58.5,
+  "record": 18.1
  },
  {
   "name": "headphones",
-  "typical": 54.7,
-  "record": 14.3
+  "typical": 54.8,
+  "record": 15.5
  },
  {
   "name": "wine glass",
-  "typical": 49.2,
-  "record": 11.0
+  "typical": 50.2,
+  "record": 12.9
  },
  {
   "name": "stairs",
   "typical": 26.6,
-  "record": 10.3
+  "record": 10.8
  },
  {
   "name": "eye",
-  "typical": 67.8,
-  "record": 19.2
+  "typical": 67.1,
+  "record": 17.0
  },
  {
   "name": "envelope",
-  "typical": 60.8,
-  "record": 22.5
+  "typical": 60.9,
+  "record": 24.5
  },
  {
   "name": "snowflake",
-  "typical": 59.4,
-  "record": 18.7
+  "typical": 58.7,
+  "record": 16.0
  },
  {
   "name": "octopus",
   "typical": 73.6,
-  "record": 20.9
+  "record": 20.4
  },
  {
   "name": "sailboat",
-  "typical": 54.8,
-  "record": 16.8
+  "typical": 55.6,
+  "record": 16.9
  },
  {
   "name": "skull",
-  "typical": 79.4,
-  "record": 24.7
+  "typical": 78.5,
+  "record": 20.1
  },
  {
   "name": "apple",
-  "typical": 51.9,
-  "record": 19.2
+  "typical": 51.8,
+  "record": 20.3
  },
  {
   "name": "fish",
-  "typical": 48.8,
-  "record": 16.1
+  "typical": 48.9,
+  "record": 17.6
  },
  {
   "name": "cactus",
   "typical": 59.0,
-  "record": 17.2
+  "record": 16.0
  },
  {
   "name": "rabbit",
-  "typical": 78.9,
-  "record": 17.2
+  "typical": 77.7,
+  "record": 20.5
  },
  {
   "name": "hot air balloon",
   "typical": 57.3,
-  "record": 17.5
+  "record": 18.3
  },
  {
   "name": "pineapple",
-  "typical": 83.1,
-  "record": 18.6
+  "typical": 83.4,
+  "record": 20.6
  },
  {
   "name": "camera",
-  "typical": 65.6,
-  "record": 20.3
+  "typical": 66.4,
+  "record": 20.0
  },
  {
   "name": "snail",
-  "typical": 71.0,
-  "record": 21.0
+  "typical": 71.4,
+  "record": 22.2
  },
  {
   "name": "house",
-  "typical": 60.2,
-  "record": 18.7
+  "typical": 60.5,
+  "record": 20.3
+ },
+ {
+  "name": "star",
+  "typical": 64.8,
+  "record": 16.9
+ },
+ {
+  "name": "traffic light",
+  "typical": 68.4,
+  "record": 13.8
+ },
+ {
+  "name": "sun",
+  "typical": 57.8,
+  "record": 15.8
+ },
+ {
+  "name": "angel",
+  "typical": 85.0,
+  "record": 17.9
+ },
+ {
+  "name": "bowtie",
+  "typical": 52.2,
+  "record": 15.7
+ },
+ {
+  "name": "swing set",
+  "typical": 51.7,
+  "record": 14.5
+ },
+ {
+  "name": "helicopter",
+  "typical": 80.4,
+  "record": 21.7
+ },
+ {
+  "name": "house plant",
+  "typical": 67.6,
+  "record": 19.3
+ },
+ {
+  "name": "ladder",
+  "typical": 50.2,
+  "record": 14.9
+ },
+ {
+  "name": "harp",
+  "typical": 86.9,
+  "record": 23.4
+ },
+ {
+  "name": "mermaid",
+  "typical": 75.6,
+  "record": 13.5
+ },
+ {
+  "name": "parachute",
+  "typical": 70.4,
+  "record": 17.7
+ },
+ {
+  "name": "rollerskates",
+  "typical": 69.9,
+  "record": 16.6
+ },
+ {
+  "name": "stop sign",
+  "typical": 69.3,
+  "record": 15.0
+ },
+ {
+  "name": "tennis racquet",
+  "typical": 91.4,
+  "record": 24.4
+ },
+ {
+  "name": "television",
+  "typical": 83.1,
+  "record": 20.8
+ },
+ {
+  "name": "The Eiffel Tower",
+  "typical": 51.9,
+  "record": 15.5
+ },
+ {
+  "name": "toilet",
+  "typical": 66.0,
+  "record": 18.2
+ },
+ {
+  "name": "hourglass",
+  "typical": 55.9,
+  "record": 16.8
+ },
+ {
+  "name": "camel",
+  "typical": 59.5,
+  "record": 12.5
+ },
+ {
+  "name": "The Mona Lisa",
+  "typical": 96.7,
+  "record": 25.3
+ },
+ {
+  "name": "bee",
+  "typical": 94.2,
+  "record": 22.6
+ },
+ {
+  "name": "carrot",
+  "typical": 58.2,
+  "record": 16.3
+ },
+ {
+  "name": "eyeglasses",
+  "typical": 44.7,
+  "record": 12.6
+ },
+ {
+  "name": "lollipop",
+  "typical": 41.7,
+  "record": 12.2
+ },
+ {
+  "name": "skateboard",
+  "typical": 47.6,
+  "record": 13.0
+ },
+ {
+  "name": "strawberry",
+  "typical": 63.0,
+  "record": 19.0
+ },
+ {
+  "name": "campfire",
+  "typical": 89.4,
+  "record": 20.0
+ },
+ {
+  "name": "donut",
+  "typical": 67.9,
+  "record": 24.8
+ },
+ {
+  "name": "flower",
+  "typical": 67.4,
+  "record": 16.1
+ },
+ {
+  "name": "lion",
+  "typical": 92.9,
+  "record": 24.6
+ },
+ {
+  "name": "scissors",
+  "typical": 68.1,
+  "record": 19.3
+ },
+ {
+  "name": "teapot",
+  "typical": 58.0,
+  "record": 17.8
+ },
+ {
+  "name": "crab",
+  "typical": 71.4,
+  "record": 17.2
+ },
+ {
+  "name": "palm tree",
+  "typical": 71.1,
+  "record": 17.9
+ },
+ {
+  "name": "windmill",
+  "typical": 79.5,
+  "record": 19.2
  }
 ]
