@@ -14,6 +14,10 @@ uv run python train.py NAME --width 3 --minutes 60   # train
 uv run python export.py NAME                         # put it in the game
 ```
 
+## Copyright
+
+© 2026 Nicolas Garzione. All rights reserved. This is not open source: please don’t copy, host or sell it. See [LICENSE](LICENSE).
+
 ## Credit
 
 The model was trained on [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) sketches by Google, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
